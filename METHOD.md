@@ -1,4 +1,4 @@
-# Method
+# Method of the citation audit
 
 Audit of 8–9 December 2026. Sources, read-only: the UN-HRDB corpus (decisions of the ten UN treaty bodies and their general comments, with footnotes; build of 8 December 2026) and the UHRI+ export of 2 December 2026 (concluding observations, UPR and Special Procedures recommendations). Carried out with Claude (Anthropic): scripts find the references and run the checks, every candidate is then read in the document and, where there is one, in the official English PDF from the UN Official Document System.
 
@@ -23,7 +23,7 @@ Which body's comment a reference means is decided by the body named after it, th
 | Decisions and general comments (UN-HRDB) | 10,477 | 75 | 52 + 2 | 7 | 4 | 12 |
 | Concluding observations, UPR, Special Procedures (UHRI+) | 15,234 | 55 | 41 | 2 | 5 | 7 |
 
-"+ 2": two errors of kinds the checks do not cover (a wrong paragraph, a broken "Ibid."), found by the second reading. "Repeats" are further mentions of the same error in the same document. Errors of a database's copy only (the official text is right) are listed with their own status, so that users of the database copy can correct for them. Rejected candidates are shown, with the reasons, in the citation graph (`graph.html`, tab Errors).
+"+ 2": two errors of kinds the checks do not cover (a wrong paragraph, a broken "Ibid."), found by the second reading. "Repeats" are further mentions of the same error in the same document. Errors of a database's copy only (the official text is right) are listed with their own status, so that users of the database copy can correct for them. Rejected candidates are shown, with the reasons, in the citation graph (`index.html`, tab Errors).
 
 ## Second reading
 
@@ -40,4 +40,5 @@ An independent reader checked the UN-HRDB part blind, without seeing the verdict
 
 - `data/errors.json`, `data/errors.csv`: one row per error (document, paragraph, footnote, who cites, the citation, type of error, what is wrong, what it was checked against, excerpt, links to the official PDF, UN-HRDB and OHCHR Jurisprudence).
 - `tools/build_data.py`: builds the two files from the audit's error cards.
-- `graph.html`: the citation graph of general comments and every case the audit read, with its verdict.
+- `index.html`: the citation network of general comments (map, atlas of decisions) and, in the tab Errors, every case the audit read, with its verdict.
+- `errors.html`: the browsable list of errors.
