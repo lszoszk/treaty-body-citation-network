@@ -14,7 +14,7 @@ KIND = {
  'noSuchComment': 'Comment cited does not exist',
  'nameSymbolMismatch': 'Name and number of the comment do not match',
 }
-CORPUS = {'all': 'Decisions and general comments (UN-HRDB)', 'uhri': 'Concluding observations, UPR, Special Procedures (UHRI+)'}
+CORPUS = {'all': 'Jurisprudence and general comments (UN-HRDB)', 'uhri': 'Concluding observations, UPR, Special Procedures (UHRI+)'}
 CHECKED = {'ok': 'official text', 'scanned': 'official text (scanned PDF)', 'missing': 'database text (no official copy found)', 'not read': 'database text (official copy not read)'}
 def clean(s): return re.sub(r'\[\[fn:\d+\]\]', '', s or '').strip()
 rows = []
@@ -33,7 +33,10 @@ for part in ('all', 'uhri'):
             'problem': c.get('reason') or c.get('note') or '', 'checked_against': CHECKED.get(off.get('state'), 'database text'),
             'excerpt': excerpt[:900], 'official_pdf': c.get('pdf') or '', 'unhrdb': c.get('hrdb') or '', 'juris': c.get('juris') or '',
         })
-rows.sort(key=lambda r: (r['corpus'], r['citing_body'] or '', str(r['year']), r['document']))
+FIRST = ['CCPR/C/116/D/2324/2013', 'CCPR/C/144/D/3622/2019']  # Mellet v. Ireland, E.B. v. Ireland: the same misattribution
+rows.sort(key=lambda r: (r['document'] not in FIRST, FIRST.index(r['document']) if r['document'] in FIRST else 0,
+                         not r['corpus'].startswith('Jurisprudence'), r['status'] == 'copy of the database only',
+                         r['citing_body'] or '', str(r['year']), r['document']))
 OUT.mkdir(exist_ok=True)
 json.dump(rows, open(OUT / 'errors.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 with open(OUT / 'errors.csv', 'w', newline='', encoding='utf-8') as f:

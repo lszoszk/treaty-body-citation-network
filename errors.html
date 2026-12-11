@@ -67,7 +67,7 @@ function fill(sel,vals,label){[...new Set(vals)].filter(Boolean).sort().forEach(
 function init(){
  const conf=D.filter(r=>r.status==='confirmed');
  const by=c=>conf.filter(r=>r.corpus.startsWith(c)).length;
- $('stats').innerHTML=[[conf.length,'confirmed errors'],[by('Decisions'),'in decisions and general comments'],[by('Concluding'),'in concluding observations, UPR, Special Procedures'],[D.filter(r=>r.status==='same defect').length,'repeats of the same error'],[D.filter(r=>r.status==='copy of the database only').length,'errors only in a database copy (official text right)']].map(([n,t])=>`<div class="stat"><b>${n}</b><span>${t}</span></div>`).join('');
+ $('stats').innerHTML=[[conf.length,'confirmed errors'],[by('Jurisprudence'),'in jurisprudence and general comments'],[by('Concluding'),'in concluding observations, UPR, Special Procedures'],[D.filter(r=>r.status==='same defect').length,'repeats of the same error'],[D.filter(r=>r.status==='copy of the database only').length,'errors only in a database copy (official text right)']].map(([n,t])=>`<div class="stat"><b>${n}</b><span>${t}</span></div>`).join('');
  fill($('corpus'),D.map(r=>r.corpus));fill($('body'),D.map(r=>r.citing_body));fill($('kind'),D.map(r=>r.problem_type));fill($('voice'),D.map(r=>r.voice),v=>VOICE[v]||v);
  const p=new URLSearchParams(location.hash.slice(1));['q','corpus','body','kind','voice','status'].forEach(k=>{if(p.get(k))$(k).value=p.get(k);});
  ['q','corpus','body','kind','voice','status'].forEach(k=>$(k).addEventListener('input',render));render();
