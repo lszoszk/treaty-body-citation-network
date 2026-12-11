@@ -41,6 +41,7 @@ h3{font:600 14px/1.3 var(--body);margin:18px 0 8px;color:var(--ink2)}
 .ctl label,.fbar label{font-size:14px;color:var(--ink2);display:flex;gap:8px;align-items:center}
 input[type=search],select{font:16px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--axis);border-radius:var(--rad);height:44px;padding:0 12px}
 input[type=search]{width:min(320px,100%)}
+#q{width:min(460px,100%);flex:1 1 320px;height:50px;font-size:18px}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink)}
 button{font:500 14px var(--body);color:var(--ink);background:var(--plane);border:1px solid var(--rule);border-radius:var(--rad);min-height:44px;padding:0 14px;cursor:pointer}
 button:hover{border-color:var(--axis)}
@@ -112,6 +113,18 @@ table.all th button{min-height:32px;padding:0 6px;background:none;border:0;font-
 table.all td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 table.all tr{cursor:pointer}
 table.all tbody tr:hover{background:var(--plane)}
+details.opt,details.more-f{position:relative}
+details.opt>summary,details.more-f>summary{font:500 14px var(--body);border:1px solid var(--rule);border-radius:var(--rad);background:var(--plane);padding:0 14px;list-style:none}
+details.opt>summary::-webkit-details-marker,details.more-f>summary::-webkit-details-marker{display:none}
+details.opt>summary::before,details.more-f>summary::before{content:"▸";margin-right:6px}
+details.opt[open]>summary::before,details.more-f[open]>summary::before{content:"▾"}
+.optp{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:10px 0}
+details.how{margin:6px 0 0}
+details.how>summary{font:500 14px var(--body);color:var(--ink2);min-height:36px}
+.keyt{min-height:32px;padding:0 8px;font-size:13px;background:none;border:0;color:var(--ink2);text-decoration:underline;text-decoration-color:var(--axis);text-underline-offset:3px}
+.more{min-height:36px;margin-top:6px;font-size:13px}
+.vrow[hidden],.wrow[hidden]{display:none}
+.seg.cmpct button{min-height:36px;padding:0 10px;font-size:13px}
 details summary{cursor:pointer;font:600 18px var(--display);min-height:44px;display:flex;align-items:center}
 footer{font-size:13px;color:var(--ink2)}
 /* atlas */
@@ -220,7 +233,7 @@ blockquote{margin:6px 0;padding:6px 12px;border-left:3px solid var(--axis);font-
   <nav class="tabs" role="tablist" aria-label="Views">
     <button type="button" role="tab" id="t-map" aria-selected="true" aria-controls="v-map">Citation map</button>
     <button type="button" role="tab" id="t-atlas" aria-selected="false" aria-controls="v-atlas">Atlas of decisions</button>
-    <button type="button" role="tab" id="t-err" aria-selected="false" aria-controls="v-err">Errors</button>
+    <button type="button" role="tab" id="t-err" aria-selected="false" aria-controls="v-err">Audit cases</button>
   </nav>
 </div></section>
 
@@ -228,20 +241,25 @@ blockquote{margin:6px 0;padding:6px 12px;border-left:3px solid var(--axis);font-
 <section class="band" style="padding-top:0"><div class="wrap">
   <div class="ctl" role="group" aria-label="Map controls">
     <input type="search" id="q" placeholder="Find a comment: CCPR 36, torture, water…" aria-label="Find a comment" autocomplete="off">
-    <label for="size">Size by
-      <select id="size"><option value="all">All citing documents</option><option value="dec">Decisions</option><option value="gc">General comments</option><option value="uh">Concluding observations and other UHRI+ documents</option></select>
-    </label>
-    <label for="cross"><input type="checkbox" id="cross"> Links between committees only</label>
-    <label for="showdec"><input type="checkbox" id="showdec" checked> Decisions</label>
-    <button id="reset" type="button">Show the whole network</button>
+    <details class="opt" id="opts"><summary>Options</summary>
+      <div class="optp">
+        <label for="size">Size by
+          <select id="size"><option value="all">All citing documents</option><option value="dec">Decisions</option><option value="gc">General comments</option><option value="uh">Concluding observations and other UHRI+ documents</option></select>
+        </label>
+        <label for="cross"><input type="checkbox" id="cross"> Links between committees only</label>
+        <label for="showdec"><input type="checkbox" id="showdec" checked> Decisions</label>
+      </div>
+    </details>
+    <button id="reset" type="button" hidden>Clear selection</button>
   </div>
-  <div class="key" aria-hidden="true">
-    <span><i class="ln" style="border-color:var(--cites)"></i>the selected comment cites</span>
-    <span><i class="ln" style="border-color:var(--citedby)"></i>cites the selected comment</span>
-    <span><i class="dt" style="background:var(--node)"></i>general comment, sized by citations</span>
-    <span><i class="dt" style="border:1.5px solid var(--node)"></i>replaced by a later comment</span>
-    <span><i class="dt" style="background:var(--citedby);width:6px;height:6px"></i>a decision citing the selected comment</span>
-    <span><i class="sq" style="background:var(--node);opacity:.5"></i>decisions of that committee citing any comment, per year</span>
+  <div class="key" id="key">
+    <span data-k="s"><i class="ln" style="border-color:var(--cites)"></i>the selected comment cites</span>
+    <span data-k="s"><i class="ln" style="border-color:var(--citedby)"></i>cites the selected comment</span>
+    <span data-k="n"><i class="dt" style="background:var(--node)"></i>general comment, sized by citations</span>
+    <span data-k="n"><i class="dt" style="border:1.5px solid var(--node)"></i>replaced by a later comment</span>
+    <span data-k="s"><i class="dt" style="background:var(--citedby);width:6px;height:6px"></i>a decision citing the selected comment</span>
+    <span data-k="n"><i class="sq" style="background:var(--node);opacity:.5"></i>decisions of that committee citing any comment, per year</span>
+    <button type="button" class="keyt" id="keyall" aria-expanded="false" aria-controls="key">Legend ▸</button>
   </div>
   <div class="scroll"><div class="map" id="map"><svg id="svg" role="img" aria-label="Timeline of general comments by committee with citation arcs and the decisions citing the selected comment"></svg><div class="tip" id="tip"></div></div></div>
 </div></section>
@@ -273,13 +291,17 @@ blockquote{margin:6px 0;padding:6px 12px;border-left:3px solid var(--axis);font-
 <section class="band" style="padding-top:0"><div class="wrap">
   <div class="fbar" role="group" aria-label="Atlas filters">
     <label for="fc">Decisions of <select id="fc"></select></label>
-    <label for="fy0">From <select id="fy0"></select></label>
-    <label for="fy1">to <select id="fy1"></select></label>
     <div class="seg" id="fv" role="group" aria-label="Who cites the comment">
       <button type="button" data-v="0" aria-pressed="true">Anyone cites</button><button type="button" data-v="1" aria-pressed="false">The Committee</button><button type="button" data-v="2" aria-pressed="false">The parties</button><button type="button" data-v="4" aria-pressed="false">Separate opinions</button>
     </div>
+    <details class="more-f" id="moref"><summary>More filters</summary>
+      <div class="optp">
+        <label for="fy0">From <select id="fy0"></select></label>
+        <label for="fy1">to <select id="fy1"></select></label>
+      </div>
+    </details>
     <span id="afchip"></span>
-    <button type="button" id="fclear">Clear filters</button>
+    <button type="button" id="fclear" hidden>Clear filters</button>
   </div>
   <p class="note" id="fsum" aria-live="polite"></p>
   <nav class="pnav" aria-label="Plates"><a href="#atlas-life">When comments are cited</a><a href="#atlas-voice">Who cites them</a><a href="#atlas-where">Which States</a><a href="#atlas-find">Find a decision</a></nav>
@@ -288,9 +310,9 @@ blockquote{margin:6px 0;padding:6px 12px;border-left:3px solid var(--axis);font-
     <h2>When comments are cited</h2>
     <p class="find1" id="lifef"></p>
     <div class="ctl" style="margin-top:0">
-      <div class="seg" id="lifemode" role="group" aria-label="Cell value" style="margin:0"><button type="button" data-m="n" aria-pressed="true">Number of decisions</button><button type="button" data-m="s" aria-pressed="false">Share of the year's decisions</button></div>
       <button type="button" id="lifeall"></button>
       <span class="ramp" aria-hidden="true"><span id="ramp0">1</span><i></i><span id="ramp1"></span></span>
+      <div class="seg cmpct" id="lifemode" role="group" aria-label="Cell value" style="margin:0"><button type="button" data-m="n" aria-pressed="true">Number of decisions</button><button type="button" data-m="s" aria-pressed="false">Share of the year's decisions</button></div>
     </div>
     <div class="scroll"><div class="fig2" id="life"><svg id="lifesvg" role="img" aria-label="Heatmap of decisions citing each general comment, by year"></svg><div class="tip" id="lifetip"></div></div></div>
     <p class="note">Each row is a general comment, each column a year of decisions; click a row to follow that comment through the atlas. Grey cell: the comment existed but no decision cited it. No cell: before the comment's year. Black tick: the year its successor arrived. The grey bars on top count all decisions in the database each year: the last two years hold fewer, so the colours fade there partly because the record is thinner.</p>
@@ -336,7 +358,8 @@ blockquote{margin:6px 0;padding:6px 12px;border-left:3px solid var(--axis);font-
   <div class="rvhead">
     <div>
       <h2 style="margin-top:24px">Errors the audit found</h2>
-      <p class="find1" id="rvlede"></p>
+      <p class="find1">Every reference the audit flagged, with the official text and the verdict. The list of confirmed errors alone: <a href="errors.html">errors.html</a>.</p>
+      <details class="how"><summary>How the audit worked</summary><p class="find1" id="rvlede"></p></details>
     </div>
     <div><p class="note" id="rvcount" aria-live="polite"></p></div>
   </div>
@@ -403,7 +426,7 @@ function placeTip(el, box, x, y) {
   const byDec = [...N].sort((a, b) => b.dec - a.dec), byGc = [...N].sort((a, b) => b.gc - a.gc), byUh = [...N].sort((a, b) => b.uh - a.uh);
   const cited = N.filter(n => n.all > 0).length;
   const cross = E.filter(([s, t]) => N[s].lane !== N[t].lane).length;
-  $("lede").innerHTML = `<b>${esc(byDec[0].l)}</b>, “${esc(byDec[0].t)}”, is cited in <b>${fmt(byDec[0].dec)}</b> decisions; <b>${esc(byDec[1].l)}</b> in ${fmt(byDec[1].dec)}. Among the comments themselves, <b>${esc(byGc[0].l)}</b> is cited most, by ${byGc[0].gc} others.${D.stats.uhri_docs ? ` In concluding observations and other UHRI+ documents it is <b>${esc(byUh[0].l)}</b>, recalled in ${fmt(byUh[0].uh)} of them.` : ""} ${cited} of ${N.length} comments are cited at least once. Click any dot to follow its citations, or open the atlas for the decisions.`;
+  $("lede").innerHTML = `<b>${esc(byDec[0].l)}</b>, “${esc(byDec[0].t)}”, is cited in <b>${fmt(byDec[0].dec)}</b> decisions; <b>${esc(byDec[1].l)}</b> in ${fmt(byDec[1].dec)}.`;
   const figs = [[fmt(D.stats.decisions), "decisions cite a general comment"], [fmt(D.stats.comments_citing), "general comments cite another"], [Math.round(100 * cross / E.length) + "%", "of links between comments cross committees"]];
   if (D.stats.uhri_docs) figs.splice(2, 0, [fmt(D.stats.uhri_docs), "concluding observations and other UHRI+ documents cite one"]);
   $("figs").innerHTML = figs.map(([b, s]) => `<div class="fig1"><b>${b}</b><span>${s}</span></div>`).join("");
@@ -480,7 +503,14 @@ function drawDots() {
   });
   g.innerHTML = DP.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r.toFixed(2)}" fill="var(--citedby)"/>`).join("");
 }
+function uiSync() {
+  $("reset").hidden = sel === null;
+  const all = $("keyall").getAttribute("aria-expanded") === "true", k = sel !== null ? "s" : "n";
+  document.querySelectorAll("#key [data-k]").forEach(e => { e.hidden = !all && e.dataset.k !== k; });
+}
+$("keyall").addEventListener("click", () => { const o = $("keyall").getAttribute("aria-expanded") !== "true"; $("keyall").setAttribute("aria-expanded", o); $("keyall").textContent = o ? "Legend ▾" : "Legend ▸"; uiSync(); });
 function paint() {
+  uiSync();
   if (!$("labels")) return;
   const f = hov ?? sel, es = svg.querySelectorAll(".e"), ns = svg.querySelectorAll(".n");
   const lit = new Set(), oset = new Set(), iset = new Set();
@@ -639,10 +669,23 @@ const fullYears = () => F.y0 === Y0 && F.y1 === Y1;
 const passD = d => (F.c < 0 || d.c === F.c) && (d.y ? d.y >= F.y0 && d.y <= F.y1 : fullYears());
 const passV = v => !F.v || (v & F.v);
 const pick = () => DEC.filter(d => passD(d) && d.cites.some(([t, v]) => (af === null || t === af) && passV(v)));
+const CAPX = {};
+function capList(el) {
+  el.querySelectorAll(".more").forEach(b => b.remove());
+  const kids = [...el.children].filter(c => c.classList.contains("vrow") || c.classList.contains("wrow"));
+  if (kids.length <= 10) return;
+  const open = !!CAPX[el.id], extra = kids.slice(8).filter(c => !c.classList.contains("on"));
+  kids.forEach(c => { c.hidden = !open && extra.includes(c); });
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "more"; b.dataset.more = el.id; b.setAttribute("aria-expanded", open);
+  b.textContent = open ? "Show fewer" : `+${extra.length} more`;
+  el.appendChild(b);
+}
 function setAf(i) { af = af === i ? null : i; renderAtlas(); }
 function renderAtlas() {
   if ($("v-atlas").hidden) return;
   $("afchip").innerHTML = af === null ? "" : `<span class="chip" style="background:var(--plane);border:1px solid var(--rule)">Comment: <b>${esc(N[af].l)}</b><button type="button" class="lk" data-af="${af}" aria-label="Clear the comment">✕</button></span> <button type="button" class="lk" data-map="${af}">Show on the map</button>`;
+  $("fclear").hidden = F.c === -1 && F.y0 === Y0 && F.y1 === Y1 && F.v === 0 && af === null && !$("fq").value;
   const n = pick().length;
   $("fsum").textContent = `${fmt(n)} of ${fmt(DEC.length)} decisions citing a general comment match${af !== null ? `, all of them citing ${N[af].l}` : ""}.`;
   life(); voicePlate(); where(); find();
@@ -736,6 +779,7 @@ function voicePlate() {
   const th = $("vrows").clientWidth < 560 ? .2 : .1;   // label a segment only where the figure fits
   if (af !== null && !shown.some(r => r.t === af)) { const r = rows.find(r => r.t === af); if (r) shown.push(r); }
   $("vrows").innerHTML = shown.map(r => `<div class="vrow${r.t === af ? " on" : ""}"><button type="button" class="vl" data-af="${r.t}" title="${esc(N[r.t].t)}">${esc(short(N[r.t]))}</button><div class="vbar" role="img" aria-label="${esc(N[r.t].l)}: ${r.a.map((x, j) => `${VN[j]} ${x}`).join(", ")}">${r.a.map((x, j) => x ? `<span class="k${j}" style="flex-grow:${x};background:var(--v${j})" title="${VN[j]}: ${x} of ${r.n} decisions (${pct(x, r.n)})">${x / r.n >= th ? pct(x, r.n) : ""}</span>` : "").join("")}</div><span class="v">${fmt(r.n)}</span></div>`).join("") || `<p class="meta">No decision matches these filters.</p>`;
+  capList($("vrows"));
 }
 $("vsort").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; vSort = b.dataset.s; [...$("vsort").children].forEach(x => x.setAttribute("aria-pressed", x === b)); voicePlate(); });
 
@@ -786,6 +830,7 @@ function where() {
   $("wheref").innerHTML = list.length ? `${fmt(ds.length)} decisions concern ${list.length} States. Most concern ${list.slice(0, 3).map(([cc, n]) => `<b>${esc(nm(cc))}</b> (${fmt(n)})`).join(", ").replace(/, ([^,]*)$/, " and $1")}.` : "No decision matches these filters.";
   const max = list.length ? list[0][1] : 1;
   $("wrows").innerHTML = list.slice(0, 15).map(([cc, n]) => `<div class="wrow"><button type="button" data-st="${esc(cc)}" title="Find these decisions">${esc(nm(cc))}</button><div class="bar" style="width:${(100 * n / max).toFixed(1)}%"></div><span class="v">${fmt(n)}</span></div>`).join("");
+  capList($("wrows"));
   const box = $("wmap");
   if (WORLD === false || WORLD === undefined || WORLD === null) {
     box.innerHTML = `<div class="wmsg">${WORLD === false ? "The world map could not load (it comes from a public library online). The list beside it holds the same numbers." : "Loading the world map…"}</div>`;
@@ -866,6 +911,7 @@ $("fclear").addEventListener("click", () => {
   renderAtlas();
 });
 $("v-atlas").addEventListener("click", ev => {
+  const mo = ev.target.closest("[data-more]"); if (mo) { const el = $(mo.dataset.more); CAPX[el.id] = !CAPX[el.id]; capList(el); return; }
   const a = ev.target.closest("[data-af]"); if (a) { setAf(+a.dataset.af); return; }
   const m = ev.target.closest("[data-map]"); if (m) { nav(N[+m.dataset.map].id); return; }
   const d = ev.target.closest("[data-dec]"); if (d) { cur = +d.dataset.dec; find(); if (matchMedia("(max-width: 900px)").matches) $("fdet").scrollIntoView({behavior: SM}); return; }
@@ -977,6 +1023,7 @@ $("queue").addEventListener("click", ev => { const b = ev.target.closest("[data-
   const kinds = [...new Set(CASES.map(c => c.kind))];
   $("rvf-kind").innerHTML = `<option value="">All</option>` + kinds.map(k => `<option value="${k}">${esc(KIND[k])} (${CASES.filter(c => c.kind === k).length})</option>`).join("");
   $("rvf-audit").innerHTML = `<option value="">Anything</option>` + Object.keys(AUD).filter(k => CASES.some(c => c.verdict === k)).map(k => `<option value="${esc(k)}">${esc(AUD[k])} (${CASES.filter(c => c.verdict === k).length})</option>`).join("");
+  if ([...$("rvf-audit").options].some(o => o.value === "confirmed")) $("rvf-audit").value = "confirmed";
   const o = CASES.map(c => c.official), diff = CASES.filter(c => c.official.same === false);
   const sec = CASES.filter(c => c.by === "second reading").length;
   const nU = CASES.filter(c => c.src === "uhri").length;
@@ -1001,7 +1048,10 @@ function route() {
   if (h === "errors" || h.startsWith("error-")) {
     show("err");
     const id = h.slice(6);
-    if (CI[id] !== undefined) rvShow(id, false);
+    if (CI[id] !== undefined) {
+      if (!rvFiltered().some(c => c.id === id)) { $("rvf-audit").value = ""; if (!rvFiltered().some(c => c.id === id)) { $("rvf-kind").value = ""; $("rvf-src").value = ""; } }
+      rvShow(id, false);
+    }
     else if (rvCur === null) { const l = rvFiltered(); rvShow((l[0] || CASES[0]).id, false); }
     return;
   }
