@@ -196,6 +196,7 @@ footer{font-size:13px;color:var(--ink2)}
 .tl li.cite{color:var(--ink);font-weight:600}.tl li.cite::before{background:var(--v2);border-color:var(--v2)}
 .tl time{font-variant-numeric:tabular-nums}
 .cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.cmp.one{grid-template-columns:minmax(0,1fr)}
 .cmp section{border:1px solid var(--rule);border-radius:var(--rad);padding:12px 14px}
 .cmp h4,.case h4{font:600 13px var(--body);color:var(--ink2);margin:0 0 6px}
 .case h4{margin-top:18px}
@@ -980,7 +981,10 @@ function rvShow(id, push = true) {
   else if (o.state === "scanned") off = `<p class="txt">The official PDF is a scan without a text layer, so the page could not be found. Open it and look for ${where}.</p>`;
   else if (o.text) off = `<p class="txt">${markup(o.text, o.hl)}</p><p class="same">${o.same === true ? `✓ Reads as in ${DB}: what the audit found is in the document itself.` : o.same === false ? `⚠ Reads differently from ${DB}: the ${U ? "UHRI+" : "database"} text may be wrong, not the document.` : "Compare by eye."}</p>`;
   else off = `<p class="txt">${o.page ? `The passage is on page ${o.page}, but the citation itself was not matched there.` : "The passage was not found in the PDF."} Compare by eye.</p>`;
-  h += `<div class="cmp"><section><h4>${U ? "UHRI+ text" : "Database text"}</h4>${c.lead ? `<p class="lead">…${esc(c.lead).replace(/\[\[fn:(\d+)\]\]/g, "<sup>$1</sup>")}<sup>${esc(c.fn)}</sup></p>` : ""}<p class="txt">${c.where === "footnote" ? `<sup>${esc(c.fn)}</sup> ` : ""}${markup(c.unit, c.hl)}</p></section><section><h4>Official PDF${o.page ? `, page ${o.page}` : ""}</h4>${off}</section></div>`;
+  const onlyOfficial = !!o.text && o.same === true;
+  h += onlyOfficial
+    ? `<div class="cmp one"><section><h4>Official PDF${o.page ? `, page ${o.page}` : ""}</h4>${off}</section></div>`
+    : `<div class="cmp"><section><h4>${U ? "UHRI+ text" : "Database text"}</h4>${c.lead ? `<p class="lead">…${esc(c.lead).replace(/\[\[fn:(\d+)\]\]/g, "<sup>$1</sup>")}<sup>${esc(c.fn)}</sup></p>` : ""}<p class="txt">${c.where === "footnote" ? `<sup>${esc(c.fn)}</sup> ` : ""}${markup(c.unit, c.hl)}</p></section><section><h4>Official PDF${o.page ? `, page ${o.page}` : ""}</h4>${off}</section></div>`;
   h += timeline(c);
   h += `<h4>What it cites</h4><p style="margin:0">${node ? `<button type="button" class="chip" data-map="${node.i}">${esc(node.l)}</button> ${esc(node.t)} (${node.y})${node.rep ? `, replaced by ${esc(node.rep)}` : ""}` : `${esc(c.body)} No. ${c.num}`}</p>`;
   c.cpars.forEach(([n, t, u]) => { const su = safeUrl(u); h += `<blockquote><b>Para. ${esc(n)}.</b> ${t ? esc(t) : "<i>This comment has no such paragraph.</i>"}${su ? ` <a href="${su}" target="_blank" rel="noopener">in UN-HRDB</a>` : ""}</blockquote>`; });
