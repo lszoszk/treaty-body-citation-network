@@ -99,6 +99,10 @@ svg text{font-family:var(--body);paint-order:stroke;stroke:var(--bg);stroke-widt
 .mx td{width:40px;height:32px;text-align:center;border:2px solid var(--bg);border-radius:4px}
 .mx th[scope=row]{text-align:right}
 .note{font-size:13px;color:var(--ink2);margin:10px 0 0;max-width:80ch}
+.seg-1{flex-wrap:nowrap}.seg-1 button{white-space:nowrap;font-size:.92em}
+.sel-head{position:sticky;top:0;z-index:3;background:var(--bg);padding:10px 0 8px;margin-bottom:6px;border-bottom:2px solid var(--citedby);box-shadow:0 6px 8px -8px color-mix(in srgb,var(--ink) 40%,transparent)}
+.sel-kicker{font:600 .72rem/1 var(--mono, ui-monospace, monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--citedby);display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.sel-up{font:inherit;letter-spacing:0;text-transform:none;padding:2px 8px;font-size:.8rem}
 .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:var(--rad);overflow:hidden;margin-bottom:10px}
 .seg button{border:0;border-radius:0;background:var(--bg)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -246,10 +250,10 @@ blockquote{margin:6px 0;padding:6px 12px;border-left:3px solid var(--axis);font-
   <div class="panel" id="panel" aria-live="polite"></div>
   <div class="panel">
     <h2>Who cites whose comments</h2>
-    <div class="seg" role="group" aria-label="Citing documents">
-      <button type="button" id="mxj" aria-pressed="true">In decisions</button>
-      <button type="button" id="mxg" aria-pressed="false">In general comments</button>
-      <button type="button" id="mxu" aria-pressed="false">In concluding observations (UHRI+)</button>
+    <div class="seg seg-1" role="group" aria-label="Cited in">
+      <button type="button" id="mxj" aria-pressed="true" title="Citing documents: decisions on individual communications">Decisions</button>
+      <button type="button" id="mxg" aria-pressed="false" title="Citing documents: general comments">General comments</button>
+      <button type="button" id="mxu" aria-pressed="false" title="Citing documents: concluding observations, UPR and Special Procedures (UHRI+)">Concluding obs.</button>
     </div>
     <div class="scroll"><table class="mx" id="mx"></table></div>
     <p class="note">Rows cite, columns are cited. Each cell counts documents citing a comment, one per document and comment. The diagonal is a committee citing its own comments. UPR and Special Procedures documents are left out of the UHRI+ table.</p>
@@ -542,7 +546,7 @@ function select(i, push = true) {
   if (push) history.replaceState(null, "", "#" + N[i].id);
   const n = N[i], ds = decOf[i].map(k => DEC[k]);
   const citedBy = inn[i].map(k => E[k][0]).sort((a, b) => N[a].y - N[b].y), cites = out[i].map(k => E[k][1]).sort((a, b) => N[a].y - N[b].y);
-  let h = `<div class="sel-l">${esc(n.l)} <span style="color:var(--ink2);font-weight:600">(${n.y})</span></div><div class="sel-t">${esc(n.t)}</div>`;
+  let h = `<div class="sel-head"><div class="sel-kicker">Selected comment <button type="button" class="sel-up" data-go="${i}" title="Show it on the map">↑ on the map</button></div><div class="sel-l">${esc(n.l)} <span style="color:var(--ink2);font-weight:600">(${n.y})</span></div><div class="sel-t">${esc(n.t)}</div></div>`;
   h += `<div class="meta">${esc(NAMES[ORDER[n.lane]])} · ${esc(n.sig)}${n.link ? ` · <a href="${esc(n.link)}" target="_blank" rel="noopener">official text</a>` : ""}${n.rep ? ` · <b>replaced by ${esc(n.rep)}</b>` : ""}</div>`;
   h += `<div class="nums"><div><b>${fmt(n.dec)}</b><span>decisions cite it</span></div><div><b>${fmt(n.uh)}</b><span>UHRI+ documents cite it</span></div><div><b>${n.gc}</b><span>comments cite it</span></div><div><b>${n.cites}</b><span>comments it cites</span></div></div>`;
   if (ds.length) {
