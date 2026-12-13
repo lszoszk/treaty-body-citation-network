@@ -127,6 +127,33 @@ details.how>summary{font:500 14px var(--body);color:var(--ink2);min-height:36px}
 .seg.cmpct button{min-height:36px;padding:0 10px;font-size:13px}
 details summary{cursor:pointer;font:600 18px var(--display);min-height:44px;display:flex;align-items:center}
 footer{font-size:13px;color:var(--ink2)}
+/* circle: one arc per committee; colours validated for adjacent arcs in both modes (CAT and SPT share one, CMW and CED grey; red is kept for errors) */
+:root{--k0:light-dark(#257de0,#338ced);--k1:light-dark(#f47230,#e76624);--k2:light-dark(#00b894,#00a888);--k3:light-dark(#f2a600,#d28e05);--k4:light-dark(#ee7fac,#e24d8b);--k5:var(--k4);--k6:light-dark(#6a4ce2,#9887ef);--k7:light-dark(#737a85,#a7adb7);--k8:light-dark(#008a17,#0aac23);--k9:var(--k7);--bad:#dc3c3d}
+.circ{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,330px);gap:20px 40px;align-items:start}
+.circ[hidden]{display:none}
+.cwrap{position:relative;width:100%;min-width:560px;max-width:860px;aspect-ratio:1.1;margin:0 auto}
+.cwrap svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;touch-action:manipulation}
+.ce{fill:none;stroke:var(--c);stroke-opacity:.17;transition:stroke-opacity .15s}
+.ce.l{stroke-opacity:.92}
+.ce.f{stroke-opacity:.035}
+.ce.x{stroke:var(--bad);stroke-opacity:.95;stroke-dasharray:6 3}
+.ca{fill:var(--c)}
+.ca.x{fill:var(--bad)}
+.cn{fill:var(--node);stroke:var(--bg);stroke-width:1.5;cursor:pointer;transition:opacity .15s}
+.cn.rep{fill:var(--bg);stroke:var(--node)}
+.cn.f{opacity:.22}
+.cn.o{fill:var(--c);opacity:1}
+.cn.s{fill:var(--sel);stroke:var(--bg);stroke-width:2}
+.cn.m{stroke:var(--ink);stroke-width:2}
+.cn:focus{outline:none}
+.top10{border-top:2px solid var(--ink);padding-top:12px}
+.top10 h2{margin:0 0 2px}
+.top10 ol{margin:10px 0 0;padding-left:24px;font-size:14px;line-height:1.45}
+.top10 li{margin:0 0 10px}
+.top10 li .lk{min-height:0;padding:0;font-weight:600}
+.top10 li[aria-current=true] .lk{text-decoration-color:var(--ink);text-decoration-thickness:2px}
+.top10 .t10t{display:block}
+.top10 .meta{font-size:13px}
 /* atlas */
 .fbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 0;background:var(--bg);border-bottom:1px solid var(--rule);z-index:5}
 .fbar .seg{margin:0}
@@ -217,7 +244,8 @@ blockquote{margin:6px 0;padding:6px 12px;border-left:3px solid var(--axis);font-
 @media(min-width:900px){.fbar{position:sticky;top:0}.queue{position:sticky;top:12px}}
 @media(max-width:900px){.head,.lower,.where,.find,.rvhead,.rv,.cmp{grid-template-columns:minmax(0,1fr)}.fdet{order:-1}.queue{max-height:240px}.keys{display:none}}
 @media(max-width:600px){table.all{font-size:13px}table.all .ti{display:none}.fig1 b{font-size:24px}.vrow{grid-template-columns:96px minmax(0,1fr) 40px}.tabs button{font-size:16px;padding:0 10px}}
-@media(prefers-reduced-motion:reduce){.e,.n,.tip{transition:none}}
+@media(max-width:900px){.circ{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.e,.n,.ce,.cn,.tip{transition:none}}
 </style>
 </head>
 <body>
@@ -242,27 +270,45 @@ blockquote{margin:6px 0;padding:6px 12px;border-left:3px solid var(--axis);font-
 <section class="band" style="padding-top:0"><div class="wrap">
   <div class="ctl" role="group" aria-label="Map controls">
     <input type="search" id="q" placeholder="Find a comment: CCPR 36, torture, water…" aria-label="Find a comment" autocomplete="off">
+    <div class="seg cmpct" id="vw" role="group" aria-label="Map layout" style="margin:0"><button type="button" data-w="t" aria-pressed="true">Timeline</button><button type="button" data-w="c" aria-pressed="false">Circle</button></div>
     <details class="opt" id="opts"><summary>Options</summary>
       <div class="optp">
         <label for="size">Size by
           <select id="size"><option value="all">All citing documents</option><option value="dec">Decisions</option><option value="gc">General comments</option><option value="uh">Concluding observations and other UHRI+ documents</option></select>
         </label>
         <label for="cross"><input type="checkbox" id="cross"> Links between committees only</label>
-        <label for="showdec"><input type="checkbox" id="showdec" checked> Decisions</label>
+        <label for="showdec" id="showdecl"><input type="checkbox" id="showdec" checked> Decisions</label>
       </div>
     </details>
     <button id="reset" type="button" hidden>Clear selection</button>
   </div>
   <div class="key" id="key">
-    <span data-k="s"><i class="ln" style="border-color:var(--cites)"></i>the selected comment cites</span>
-    <span data-k="s"><i class="ln" style="border-color:var(--citedby)"></i>cites the selected comment</span>
+    <span data-k="s" data-v="t"><i class="ln" style="border-color:var(--cites)"></i>the selected comment cites</span>
+    <span data-k="s" data-v="t"><i class="ln" style="border-color:var(--citedby)"></i>cites the selected comment</span>
+    <span data-k="n" data-v="c"><i class="sq" style="background:conic-gradient(var(--k0) 0 25%,var(--k1) 0 50%,var(--k2) 0 75%,var(--k6) 0)"></i>a committee, its comments clockwise from oldest to newest</span>
+    <span data-k="n" data-v="c"><i class="ln" style="border-image:linear-gradient(90deg,var(--k0) 0 33%,var(--k2) 0 66%,var(--k6) 0) 1"></i>a comment cites an earlier one, in the colour of the committee that cites</span>
+    <span data-k="s" data-v="c"><i class="ln" style="border-image:linear-gradient(90deg,var(--k0) 0 33%,var(--k2) 0 66%,var(--k6) 0) 1"></i>a link of the selected comment, the arrow pointing to the comment cited</span>
+    <span data-k="a" data-v="c"><i class="ln" style="border-top:2px dashed var(--bad)"></i>a reference the audit of December 2026 found wrong</span>
     <span data-k="n"><i class="dt" style="background:var(--node)"></i>general comment, sized by citations</span>
     <span data-k="n"><i class="dt" style="border:1.5px solid var(--node)"></i>replaced by a later comment</span>
-    <span data-k="s"><i class="dt" style="background:var(--citedby);width:6px;height:6px"></i>a decision citing the selected comment</span>
-    <span data-k="n"><i class="sq" style="background:var(--node);opacity:.5"></i>decisions of that committee citing any comment, per year</span>
+    <span data-k="s" data-v="t"><i class="dt" style="background:var(--citedby);width:6px;height:6px"></i>a decision citing the selected comment</span>
+    <span data-k="n" data-v="t"><i class="sq" style="background:var(--node);opacity:.5"></i>decisions of that committee citing any comment, per year</span>
     <button type="button" class="keyt" id="keyall" aria-expanded="false" aria-controls="key">Legend ▸</button>
   </div>
-  <div class="scroll"><div class="map" id="map"><svg id="svg" role="img" aria-label="Timeline of general comments by committee with citation arcs and the decisions citing the selected comment"></svg><div class="tip" id="tip"></div></div></div>
+  <div class="scroll" id="tlwrap"><div class="map" id="map"><svg id="svg" role="img" aria-label="Timeline of general comments by committee with citation arcs and the decisions citing the selected comment"></svg><div class="tip" id="tip"></div></div></div>
+  <div class="circ" id="circ" hidden>
+    <div>
+      <div class="scroll"><div class="cwrap" id="cwrap"><svg id="csvg" tabindex="-1" role="group" aria-label="Citation circle: one arc per committee, its general comments clockwise from oldest to newest; links join a comment to the earlier comments it cites. Use the arrow keys to move between comments, Enter to select one, Escape to clear."></svg><div class="tip" id="ctip"></div></div></div>
+      <p class="note">Each arc is a committee, with its general comments running clockwise from the oldest to the newest, and the size of a dot follows the option "Size by". A link joins a comment to an earlier comment it cites and takes the colour of the committee that cites it (CAT shares its colour with its Subcommittee, while CMW and CED, with six comments between them, are grey). Click a dot, or move to the circle with Tab and use the arrow keys (← and → along the circle, ↑ and ↓ from one committee to the next), to see its links; Esc clears the selection.</p>
+      <p class="note" id="cbadn">A dashed red link marks a reference between general comments that the citation audit of December 2026 confirmed as wrong. However, most errors the audit found are in decisions and concluding observations, which the circle does not show, so they are listed only in the tab Audit cases.</p>
+    </div>
+    <aside class="top10" aria-label="Ten most cited general comments">
+      <h2>Ten most cited</h2>
+      <p class="meta" id="topby" style="margin:0"></p>
+      <ol id="top10"></ol>
+      <details class="how" id="cbadd"><summary id="cbads"></summary><ul class="list err" id="cbadl"></ul></details>
+    </aside>
+  </div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap lower">
@@ -507,11 +553,11 @@ function drawDots() {
 function uiSync() {
   $("reset").hidden = sel === null;
   const all = $("keyall").getAttribute("aria-expanded") === "true", k = sel !== null ? "s" : "n";
-  document.querySelectorAll("#key [data-k]").forEach(e => { e.hidden = !all && e.dataset.k !== k; });
+  document.querySelectorAll("#key [data-k]").forEach(e => { e.hidden = (e.dataset.v && e.dataset.v !== (circOn ? "c" : "t")) || (!all && e.dataset.k !== k && e.dataset.k !== "a"); });
 }
 $("keyall").addEventListener("click", () => { const o = $("keyall").getAttribute("aria-expanded") !== "true"; $("keyall").setAttribute("aria-expanded", o); $("keyall").textContent = o ? "Legend ▾" : "Legend ▸"; uiSync(); });
 function paint() {
-  uiSync();
+  uiSync(); cpaint();
   if (!$("labels")) return;
   const f = hov ?? sel, es = svg.querySelectorAll(".e"), ns = svg.querySelectorAll(".n");
   const lit = new Set(), oset = new Set(), iset = new Set();
@@ -570,6 +616,191 @@ svg.addEventListener("pointermove", ev => {
 svg.addEventListener("pointerleave", () => { hov = null; tip.style.opacity = 0; paint(); });
 svg.addEventListener("click", ev => { const h = nearest(ev); if (!h) return; if (h.d) openDec(h.d.k, sel); else select(h.n); });
 
+// circle: one arc per committee, its comments clockwise from oldest to newest, links through the middle
+const circ = $("circ"), cwrap = $("cwrap"), csvg = $("csvg"), ctip = $("ctip");
+let circOn = false, CP = [], CQ = [], CG = null, cfoc = null;
+const mapEl = () => circOn ? cwrap : map;
+const CORD = byLane.flatMap(ns => [...ns].sort((a, b) => a.y - b.y || a.i - b.i)).map(n => n.i);   // the order of the arrow keys
+const ckey = n => n.l.split(" / ")[0].replace(/ (GC|GR) /, " ");
+const pl = (v, one, many) => `${fmt(v)} ${v === 1 ? one : many}`;
+// references between general comments that the citation audit confirmed as wrong, by link
+const BAD = new Map();
+{
+  const bySig = {}, ek = new Map(E.map(([a, b], k) => [a + "|" + b, k]));
+  N.forEach(n => n.sig.split(/,\s*|–/).forEach(s => (bySig[s.trim()] = bySig[s.trim()] || []).push(n.i)));
+  D.errors.forEach(c => {
+    if (c.node == null || !["confirmed", "same defect"].includes(c.verdict)) return;
+    (bySig[c.sig] || []).forEach(a => { const k = ek.get(a + "|" + c.node); if (k !== undefined) { if (!BAD.has(k)) BAD.set(k, []); BAD.get(k).push(c); } });
+  });
+  BAD.forEach(cs => cs.sort((a, b) => (a.verdict === "confirmed" ? 0 : 1) - (b.verdict === "confirmed" ? 0 : 1)));
+  const ks = [...BAD.keys()].sort((a, b) => N[E[a][0]].y - N[E[b][0]].y);
+  $("cbads").textContent = `${ks.length} references between comments found wrong`;
+  $("cbadl").innerHTML = ks.map(k => { const [a, b] = E[k], cs = BAD.get(k), refs = cs.length; return `<li><button type="button" class="lk" data-go="${a}">${esc(N[a].l)}</button> cites <button type="button" class="lk" data-go="${b}">${esc(N[b].l)}</button>: ${esc(cs[0].note)}${refs > 1 ? ` (${refs} faults)` : ""}. <a href="#error-${esc(cs[0].id)}">The case</a></li>`; }).join("");
+  if (!ks.length) $("cbadd").hidden = $("cbadn").hidden = true;
+}
+function clabel(n) {
+  return `${n.l} (${n.y}), ${n.t}. Cited in ${pl(n.dec, "decision", "decisions")}, ${pl(n.uh, "UHRI+ document", "UHRI+ documents")} and ${pl(n.gc, "general comment", "general comments")}; cites ${pl(n.cites, "comment", "comments")}.${n.rep ? ` Replaced by ${n.rep}.` : ""}`;
+}
+function clayout() {
+  const W = cwrap.clientWidth, H = cwrap.clientHeight;
+  if (!circOn || !W) return;
+  const hadFocus = csvg.contains(document.activeElement);
+  const cx = W / 2, cy = H / 2, rmax = Math.max(6, Math.min(12, W / 70));
+  const r0 = Math.min(W / 2 - 92, H / 2 - 44) - rmax, rb = r0 + rmax + 6, rl = rb + 13;
+  const slots = byLane.map(ns => Math.max(3, ns.length)), gap = 2.5, da = 2 * Math.PI / (slots.reduce((a, b) => a + b, 0) + gap * ORDER.length);
+  const max = Math.max(1, ...N.map(val)), k = (rmax - 2.4) / Math.sqrt(max);
+  CP = N.map(() => ({}));
+  const arcs = [];
+  let a0 = -Math.PI / 2 + gap * da / 2;
+  byLane.forEach((ns, l) => {
+    const off = (slots[l] - ns.length) / 2;
+    [...ns].sort((a, b) => a.y - b.y || a.i - b.i).forEach((n, j) => { const t = a0 + (off + j + .5) * da; CP[n.i] = {t, x: cx + r0 * Math.cos(t), y: cy + r0 * Math.sin(t)}; });
+    arcs.push([a0, a0 + slots[l] * da]);
+    a0 += (slots[l] + gap) * da;
+  });
+  N.forEach(n => { const v = val(n); CP[n.i].r = v ? 2.4 + k * Math.sqrt(v) : 2; });
+  CG = {W, H, cx, cy, r0, rb, rl, da, rmax};
+  const pt = (r, t) => `${(cx + r * Math.cos(t)).toFixed(1)},${(cy + r * Math.sin(t)).toFixed(1)}`;
+  let s = "";
+  arcs.forEach(([t0, t1], l) => {
+    const tm = (t0 + t1) / 2, c = Math.cos(tm), sn = Math.sin(tm), n = byLane[l].length;
+    s += `<path d="M${pt(rb, t0 + da * .3)} A${rb},${rb} 0 0 1 ${pt(rb, t1 - da * .3)}" fill="none" stroke="var(--k${l})" stroke-width="5" stroke-linecap="round"/>`;
+    s += `<text x="${(cx + rl * c).toFixed(1)}" y="${(cy + rl * sn).toFixed(1)}" dy="${sn > .35 ? 11 : sn < -.35 ? -2 : 5}" font-size="13" font-weight="700" text-anchor="${c > .3 ? "start" : c < -.3 ? "end" : "middle"}" fill="var(--ink)"><title>${esc(NAMES[ORDER[l]])}: ${n} ${n === 1 ? "comment" : "comments"}</title>${ORDER[l]}</text>`;
+  });
+  CQ = E.map(([a, b]) => {
+    const p = CP[a], q = CP[b];
+    let d = Math.abs(p.t - q.t); if (d > Math.PI) d = 2 * Math.PI - d;
+    const beta = .1 + .55 * (1 - d / Math.PI);   // near comments: a shallow bow; far ones: through the middle
+    return {x: cx + ((p.x + q.x) / 2 - cx) * beta, y: cy + ((p.y + q.y) / 2 - cy) * beta};
+  });
+  const ord = E.map((_, k) => k).sort((a, b) => BAD.has(a) - BAD.has(b));
+  s += `<g id="cedges">` + ord.map(k => { const [a, b, n] = E[k], p = CP[a], q = CP[b], c = CQ[k];
+    return `<path class="ce" data-k="${k}" style="--c:var(--k${N[a].lane})" d="M${p.x.toFixed(1)},${p.y.toFixed(1)} Q${c.x.toFixed(1)},${c.y.toFixed(1)} ${q.x.toFixed(1)},${q.y.toFixed(1)}" stroke-width="${(1 + Math.log2(n) * .45).toFixed(2)}"/>`; }).join("") + `</g><g id="carrows"></g>`;
+  const tab = cfoc ?? sel ?? CORD[0];
+  s += `<g id="cnodes">` + [...N].sort((a, b) => val(b) - val(a)).map(n => `<circle class="cn" data-i="${n.i}" style="--c:var(--k${n.lane})" cx="${CP[n.i].x.toFixed(1)}" cy="${CP[n.i].y.toFixed(1)}" r="${CP[n.i].r.toFixed(1)}" tabindex="${n.i === tab ? 0 : -1}" role="button" aria-label="${esc(clabel(n))}"/>`).join("") + `</g><g id="clabels" pointer-events="none"></g><circle id="cring" r="0" fill="none" stroke="var(--cites)" stroke-width="2" pointer-events="none" visibility="hidden"/>`;
+  csvg.innerHTML = s;
+  ctop(); cpaint();
+  if (hadFocus && cfoc !== null) cfocus(cfoc);
+}
+function arrow(k) {
+  const [a, b] = E[k], q = CP[b], c = CQ[k];
+  let ux = q.x - c.x, uy = q.y - c.y; const L = Math.hypot(ux, uy) || 1; ux /= L; uy /= L;
+  const tx = q.x - ux * (q.r + 1.5), ty = q.y - uy * (q.r + 1.5), bx = tx - ux * 7, by = ty - uy * 7;
+  return `<path class="ca${BAD.has(k) ? " x" : ""}" style="--c:var(--k${N[a].lane})" d="M${tx.toFixed(1)},${ty.toFixed(1)} L${(bx - uy * 3.3).toFixed(1)},${(by + ux * 3.3).toFixed(1)} L${(bx + uy * 3.3).toFixed(1)},${(by - ux * 3.3).toFixed(1)}Z"/>`;
+}
+function cpaint() {
+  if (!circOn || !CG || !$("cnodes")) return;
+  const f = hov ?? sel, lit = new Set(), nb = new Set();
+  if (f !== null) { out[f].forEach(k => { lit.add(k); nb.add(E[k][1]); }); inn[f].forEach(k => { lit.add(k); nb.add(E[k][0]); }); }
+  const match = query ? new Set(N.filter(n => hit(n, query)).map(n => n.i)) : null;
+  const shown = k => !(crossOnly && N[E[k][0]].lane === N[E[k][1]].lane);
+  const g = $("cedges"), top = [];
+  g.querySelectorAll(".ce").forEach(e => {
+    const k = +e.dataset.k;
+    e.style.display = shown(k) ? "" : "none";
+    e.setAttribute("class", "ce" + (BAD.has(k) ? " x" : f !== null ? (lit.has(k) ? " l" : " f") : match ? " f" : ""));
+    if (lit.has(k) || BAD.has(k)) top.push(e);
+  });
+  top.sort((a, b) => BAD.has(+a.dataset.k) - BAD.has(+b.dataset.k)).forEach(e => g.appendChild(e));
+  $("carrows").innerHTML = E.map((_, k) => k).filter(k => shown(k) && (lit.has(k) || BAD.has(k))).map(arrow).join("");
+  csvg.querySelectorAll(".cn").forEach(c => {
+    const i = +c.dataset.i;
+    let cl = "cn" + (N[i].rep ? " rep" : "");
+    if (f !== null) cl += i === f ? " s" : nb.has(i) ? " o" : " f";
+    else if (match) cl += match.has(i) ? " m" : " f";
+    c.setAttribute("class", cl);
+    c.setAttribute("aria-pressed", i === sel);
+  });
+  // labels inside the ring, along the radius: the focused comment and its links, the largest comment of each committee at rest, or the comments found
+  const want = f !== null ? [f, ...[...nb].sort((a, b) => val(N[b]) - val(N[a]))] : match ? [...match].sort((a, b) => val(N[b]) - val(N[a])) : byLane.map(ns => [...ns].sort((a, b) => val(b) - val(a))[0]).filter(n => n && val(n) > 0).map(n => n.i);
+  const placed = [], rr = CG.r0 - CG.rmax - 4, sep = Math.max(CG.da * 1.7, 15 / rr);   // at least one line of text between two labels
+  let h = "";
+  for (const i of want) {
+    const p = CP[i];
+    if (placed.length >= 18 || placed.some(t => { const d = Math.abs(t - p.t) % (2 * Math.PI); return Math.min(d, 2 * Math.PI - d) < sep; })) continue;
+    placed.push(p.t);
+    const right = Math.cos(p.t) >= 0, deg = p.t * 180 / Math.PI + (right ? 0 : 180);
+    h += `<text transform="translate(${(CG.cx + rr * Math.cos(p.t)).toFixed(1)},${(CG.cy + rr * Math.sin(p.t)).toFixed(1)}) rotate(${deg.toFixed(1)})" dy="4" text-anchor="${right ? "end" : "start"}" font-size="12" font-weight="${i === f ? 700 : 500}" fill="var(--ink)">${esc(ckey(N[i]))}</text>`;
+  }
+  $("clabels").innerHTML = h;
+  $("top10").querySelectorAll("li").forEach(li => li.setAttribute("aria-current", +li.dataset.i === sel));
+}
+const UNIT = {all: "citing documents", dec: "decisions", gc: "general comments", uh: "UHRI+ documents"};
+function ctop() {
+  const top = [...N].sort((a, b) => val(b) - val(a) || b.all - a.all).slice(0, 10);
+  $("topby").textContent = `By ${$("size").selectedOptions[0].textContent.toLowerCase()}, as the size of the dots.`;
+  $("top10").innerHTML = top.map(n => {
+    const refs = inn[n.i].reduce((s, k) => s + E[k][2], 0);
+    const second = sizeBy === "gc" ? `${fmt(refs)} ${refs === 1 ? "reference" : "references"}` : `cited by ${n.gc} ${n.gc === 1 ? "comment" : "comments"}`;
+    return `<li data-i="${n.i}"><button type="button" class="lk" data-go="${n.i}">${esc(n.l)}</button> <span class="meta">(${n.y})</span><span class="t10t">${esc(n.t)}</span><span class="meta">${fmt(val(n))} ${UNIT[sizeBy]} · ${second} · ${n.link ? `<a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.sig)}</a>` : esc(n.sig)}</span></li>`;
+  }).join("");
+}
+function ctipShow(i) {
+  const n = N[i], p = CP[i];
+  ctip.innerHTML = `Cited in <b>${fmt(n.dec)}</b> ${n.dec === 1 ? "decision" : "decisions"} · <b>${fmt(n.uh)}</b> UHRI+ · <b>${n.gc}</b> ${n.gc === 1 ? "comment" : "comments"}<br><span>${esc(n.l)} (${n.y})</span><br><span class="s">${esc(n.t)}</span><br><span class="s">It cites ${pl(n.cites, "comment", "comments")}${n.rep ? `; replaced by ${esc(n.rep)}` : ""}.</span>`;
+  placeTip(ctip, cwrap, p.x, p.y);
+}
+function cnear(ev) {
+  const r = csvg.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+  let best = null, bd = Infinity;
+  N.forEach(n => { const p = CP[n.i], d = Math.hypot(p.x - mx, p.y - my) - p.r; if (d < bd) { bd = d; best = n.i; } });
+  return bd <= 7 ? best : null;
+}
+function croam(i) {   // the one comment Tab enters the circle on
+  cfoc = i;
+  csvg.querySelectorAll('.cn[tabindex="0"]').forEach(e => e.setAttribute("tabindex", "-1"));
+  const el = csvg.querySelector(`.cn[data-i="${i}"]`);
+  if (el) el.setAttribute("tabindex", "0");
+  return el;
+}
+function cfocus(i) { const el = croam(i); if (el) el.focus({preventScroll: true}); }
+csvg.addEventListener("pointermove", ev => {
+  const i = cnear(ev);
+  if (i !== hov) { hov = i; paint(); }
+  if (i === null) { ctip.style.opacity = 0; return; }
+  ctipShow(i);
+});
+csvg.addEventListener("pointerleave", () => { hov = null; ctip.style.opacity = 0; paint(); });
+csvg.addEventListener("click", ev => { const i = cnear(ev); if (i !== null) { select(i); croam(i); } });
+csvg.addEventListener("focusin", ev => {
+  const c = ev.target.closest(".cn"); if (!c) return;
+  const i = +c.dataset.i, p = CP[i], ring = $("cring");
+  croam(i);
+  if (c.matches(":focus-visible")) { hov = i; paint(); ctipShow(i); ring.setAttribute("cx", p.x); ring.setAttribute("cy", p.y); ring.setAttribute("r", p.r + 4); ring.setAttribute("visibility", "visible"); }
+});
+csvg.addEventListener("focusout", () => { $("cring").setAttribute("visibility", "hidden"); ctip.style.opacity = 0; hov = null; paint(); });
+csvg.addEventListener("keydown", ev => {
+  if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  const a = document.activeElement, i = a && a.classList.contains("cn") ? +a.dataset.i : cfoc ?? sel ?? CORD[0], j = CORD.indexOf(i), L = N[i].lane;
+  let t = null;
+  if (ev.key === "ArrowRight") t = CORD[(j + 1) % CORD.length];
+  else if (ev.key === "ArrowLeft") t = CORD[(j - 1 + CORD.length) % CORD.length];
+  else if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { const step = ev.key === "ArrowDown" ? 1 : ORDER.length - 1; let l = L; do { l = (l + step) % ORDER.length; } while (!byLane[l].length); t = CORD.find(x => N[x].lane === l); }
+  else if (ev.key === "Home") t = CORD[0];
+  else if (ev.key === "End") t = CORD[CORD.length - 1];
+  else if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(i); return; }
+  else if (ev.key === "Escape") { if (sel !== null || query) { ev.preventDefault(); $("reset").click(); } return; }
+  else return;
+  ev.preventDefault();
+  cfocus(t);
+});
+$("circ").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-go]"); if (b) { select(+b.dataset.go); croam(+b.dataset.go); }
+});
+function setView(c) {
+  circOn = c;
+  $("tlwrap").hidden = c; circ.hidden = !c; $("showdecl").hidden = c;
+  document.querySelectorAll("#vw [data-w]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.w === "c") === c));
+  hov = null; tip.style.opacity = 0; ctip.style.opacity = 0;
+  const u = new URL(location.href);   // ?view=circle opens the circle
+  if (c) u.searchParams.set("view", "circle"); else u.searchParams.delete("view");
+  history.replaceState(null, "", u);
+  if (c) clayout(); else layout();
+  paint();
+}
+$("vw").addEventListener("click", ev => { const b = ev.target.closest("[data-w]"); if (b) setView(b.dataset.w === "c"); });
+new ResizeObserver(() => { if (circOn && (!CG || CG.W !== cwrap.clientWidth)) clayout(); }).observe(cwrap);
+
 // selected comment
 function chip(i, kind) { const n = N[i]; return `<button type="button" class="chip" data-go="${i}"><i style="background:var(--${kind})"></i>${esc(n.l)} <span style="color:var(--ink2)">${n.y}</span></button>`; }
 function select(i, push = true) {
@@ -615,7 +846,7 @@ function sparkYears(el, yrs, fill) {
   el.innerHTML = `<svg>${ys.map(([y, v]) => `<rect x="${(y - a) * bw + 1}" y="${H - 20 - (H - 34) * v / max}" width="${Math.max(1, bw - 2)}" height="${(H - 34) * v / max}" rx="2" fill="${fill}"><title>${y}: ${v}</title></rect>`).join("")}<line x1="0" x2="${W - 28}" y1="${H - 20}" y2="${H - 20}" stroke="var(--axis)"/><text x="0" y="${H - 4}" font-size="12" fill="var(--ink2)">${a}</text><text x="${W - 30}" y="${H - 4}" font-size="12" text-anchor="end" fill="var(--ink2)">${b}</text><text x="${W - 26}" y="${H - 20 - (H - 34)}" font-size="12" fill="var(--ink2)" dy="4">${max}</text></svg>`;
 }
 $("panel").addEventListener("click", ev => {
-  const b = ev.target.closest("[data-go]"); if (b) { select(+b.dataset.go); map.scrollIntoView({behavior: SM, block: "center"}); return; }
+  const b = ev.target.closest("[data-go]"); if (b) { select(+b.dataset.go); mapEl().scrollIntoView({behavior: SM, block: "center"}); return; }
   const d = ev.target.closest("[data-dec]"); if (d) { openDec(+d.dataset.dec, sel); return; }
   const a = ev.target.closest("[data-atlas]"); if (a) { af = +a.dataset.atlas; cur = null; nav("atlas-find"); }
 });
@@ -651,13 +882,13 @@ function table() {
 $("all").addEventListener("click", ev => {
   const s = ev.target.closest("[data-sort]");
   if (s) { const k = s.dataset.sort; sortDir = k === sortKey ? -sortDir : (k === "l" || k === "t" ? 1 : -1); sortKey = k; table(); return; }
-  const r = ev.target.closest("[data-go]"); if (r) { select(+r.dataset.go); map.scrollIntoView({behavior: SM, block: "center"}); }
+  const r = ev.target.closest("[data-go]"); if (r) { select(+r.dataset.go); mapEl().scrollIntoView({behavior: SM, block: "center"}); }
 });
 
 // controls
 $("q").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); if (query) { sel = null; drawDots(); } paint(); });
 $("q").addEventListener("keydown", e => { if (e.key === "Enter") { const m = N.filter(n => hit(n, query)).sort((a, b) => b.all - a.all)[0]; if (m) { query = ""; e.target.value = ""; select(m.i); } } });
-$("size").addEventListener("change", e => { sizeBy = e.target.value; layout(); });
+$("size").addEventListener("change", e => { sizeBy = e.target.value; layout(); clayout(); });
 $("cross").addEventListener("change", e => { crossOnly = e.target.checked; paint(); });
 $("showdec").addEventListener("change", e => { showDec = e.target.checked; drawDots(); });
 $("reset").addEventListener("click", () => { sel = null; query = ""; $("q").value = ""; history.replaceState(null, "", location.pathname + location.search); paint(); drawDots(); });
@@ -1078,6 +1309,7 @@ matrix(); table(); rvList();
 select([...N].sort((a, b) => b.dec - a.dec)[0].i, false);
 route();
 layout();
+if (new URLSearchParams(location.search).get("view") === "circle") setView(true);
 }
 </script>
 <script src="analytics.js" defer></script>
