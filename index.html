@@ -252,9 +252,23 @@ blockquote{margin:6px 0;padding:6px 12px;border-left:3px solid var(--axis);font-
 @media(max-width:600px){table.all{font-size:13px}table.all .ti{display:none}.fig1 b{font-size:24px}.vrow{grid-template-columns:96px minmax(0,1fr) 40px}.tabs button{font-size:16px;padding:0 10px}}
 @media(max-width:900px){.circ{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.e,.n,.ce,.cn,.tip{transition:none}}
+/* Pasek UN-HRDB: te same pozycje co na lszoszk.github.io/generalcomments (26.12.2026) */
+.mast{border-bottom:1px solid var(--ink);background:var(--paper);padding:0 max(4vw,16px)}
+.mast>div{max-width:1400px;margin:0 auto;padding:8px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 32px}
+.mast a{color:var(--ink-2);text-decoration:none}.mast a:hover{color:var(--ink)}
+.mast .home{font:500 19px/1.2 Spectral,Georgia,serif;letter-spacing:-.01em;color:var(--ink);padding:6px 0}
+.mast nav{display:flex;gap:22px;font:14px Spectral,Georgia,serif}
+.mast nav a{display:inline-flex;align-items:center;min-height:36px}
+.mast nav a[aria-current]{color:var(--garnet);box-shadow:inset 0 -2px 0 var(--garnet)}
+@media(max-width:900px){.mast>div{padding:8px 0 0}.mast nav{width:100%;gap:2px;justify-content:space-between;font-size:13px;border-top:1px solid var(--rule);overflow-x:auto;scrollbar-width:none}.mast nav a{min-height:44px;padding:0 4px;flex:none}}
 </style>
 </head>
 <body>
+<div class="mast"><div>
+  <a class="home" href="https://lszoszk.github.io/generalcomments/">UN Human Rights Database</a>
+  <nav aria-label="UN Human Rights Database"><a href="https://lszoszk.github.io/generalcomments/#search">Search</a><a href="https://lszoszk.github.io/generalcomments/#ask">Ask</a><a href="https://lszoszk.github.io/generalcomments/#documents">Documents</a><a href="https://lszoszk.github.io/generalcomments/#workspace">Workspace</a><a href="https://lszoszk.github.io/generalcomments/#check">Check</a><a href="./" aria-current="page">Citations</a><a href="https://lszoszk.github.io/generalcomments/#about">About</a></nav>
+</div></div>
+<script>{const n=document.querySelector('.mast nav');n.scrollLeft=n.scrollWidth}</script>
 <main>
 <section class="band" style="padding-bottom:0"><div class="wrap">
   <p class="toplink"><b>Treaty Body Citation Network</b> · <a href="errors.html">Citation errors</a> · <a href="METHOD.md">METHOD.md</a></p>
@@ -432,6 +446,7 @@ blockquote{margin:6px 0;padding:6px 12px;border-left:3px solid var(--axis);font-
   <footer>
     <p id="src"></p>
     <p>Years of comments and of decisions are years of adoption. Joint comments sit in the lane of the first committee, with a ring in their partner's lane. Citations come from the paragraphs and footnotes of decisions and general comments; a comment citing itself is not counted. Decisions with no recorded year appear only when the atlas covers all years.</p>
+    <p>Part of <a href="https://lszoszk.github.io/humanrights/">Human Rights Law as Data</a>, together with the <a href="https://lszoszk.github.io/generalcomments/">UN Human Rights Database</a>, <a href="https://lszoszk.github.io/UnitedNations_recommendations/">UHRI+</a> (UN recommendations), <a href="https://lszoszk.github.io/hrc-voting/">HRC Voting</a>, <a href="https://lszoszk.github.io/travaux-preparatoires/">UN Travaux Préparatoires</a>, <a href="https://lszoszk.github.io/ECHR-Dashboard/">HUDOC Researcher</a> and <a href="https://lszoszk.github.io/african-charter-researcher/">African Charter Researcher</a>.</p>
   </footer>
 </div></section>
 </main>

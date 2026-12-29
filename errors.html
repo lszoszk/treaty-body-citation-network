@@ -38,10 +38,25 @@ details{margin-top:6px}summary{cursor:pointer;color:var(--acc);font-size:.9rem}
 mark{background:var(--hl);color:var(--ink);padding:0 1px}
 .links{margin-top:8px;font-size:.9rem;display:flex;gap:16px;flex-wrap:wrap}
 footer{color:var(--muted);font-size:.85rem;padding:24px 20px 40px}
+select{max-width:100%}   /* on a phone the longest option pushed the page 99 px sideways */
+/* Pasek UN-HRDB: te same pozycje co na lszoszk.github.io/generalcomments (26.12.2026) */
+.mast{border-bottom:1px solid var(--ink);background:var(--paper)}
+.mast>div{max-width:1080px;margin:0 auto;padding:8px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 32px}
+.mast a{color:var(--ink-2);text-decoration:none}.mast a:hover{color:var(--ink)}
+.mast .home{font:500 19px/1.2 Spectral,Georgia,serif;letter-spacing:-.01em;color:var(--ink);padding:6px 0}
+.mast nav{display:flex;gap:22px;font:14px Spectral,Georgia,serif}
+.mast nav a{display:inline-flex;align-items:center;min-height:36px}
+.mast nav a[aria-current]{color:var(--garnet);box-shadow:inset 0 -2px 0 var(--garnet)}
+@media(max-width:900px){.mast>div{padding:8px 20px 0}.mast nav{width:100%;gap:2px;justify-content:space-between;font-size:13px;border-top:1px solid var(--rule);overflow-x:auto;scrollbar-width:none}.mast nav a{min-height:44px;padding:0 4px;flex:none}}
 </style>
 <script>try{const t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script>
 </head>
 <body>
+<div class="mast"><div>
+  <a class="home" href="https://lszoszk.github.io/generalcomments/">UN Human Rights Database</a>
+  <nav aria-label="UN Human Rights Database"><a href="https://lszoszk.github.io/generalcomments/#search">Search</a><a href="https://lszoszk.github.io/generalcomments/#ask">Ask</a><a href="https://lszoszk.github.io/generalcomments/#documents">Documents</a><a href="https://lszoszk.github.io/generalcomments/#workspace">Workspace</a><a href="https://lszoszk.github.io/generalcomments/#check">Check</a><a href="./" aria-current="true">Citations</a><a href="https://lszoszk.github.io/generalcomments/#about">About</a></nav>
+</div></div>
+<script>{const n=document.querySelector('.mast nav');n.scrollLeft=n.scrollWidth}</script>
 <header>
 <div class="folio"><a href="./" style="color:inherit;text-decoration:none">Treaty Body Citation Network</a> · Errata</div>
 <h1>Citation errors</h1>
@@ -61,7 +76,7 @@ footer{color:var(--muted);font-size:.85rem;padding:24px 20px 40px}
 </div>
 <div id="list"></div>
 </main>
-<footer>Łukasz Szoszkiewicz, Adam Mickiewicz University, Poznań. Audit of 8–9 December 2026 on the UN-HRDB and UHRI+ corpora, carried out with Claude (Anthropic) and checked by an independent blind second reading. Data under CC BY 4.0. Corrections welcome as GitHub issues.</footer>
+<footer>Łukasz Szoszkiewicz, Adam Mickiewicz University, Poznań. Audit of 8–9 December 2026 on the UN-HRDB and UHRI+ corpora, carried out with Claude (Anthropic) and checked by an independent blind second reading. Data under CC BY 4.0. Corrections welcome as GitHub issues.<br>Part of <a href="https://lszoszk.github.io/humanrights/">Human Rights Law as Data</a>, together with the <a href="https://lszoszk.github.io/generalcomments/">UN Human Rights Database</a>, <a href="https://lszoszk.github.io/UnitedNations_recommendations/">UHRI+</a> (UN recommendations), <a href="https://lszoszk.github.io/hrc-voting/">HRC Voting</a>, <a href="https://lszoszk.github.io/travaux-preparatoires/">UN Travaux Préparatoires</a>, <a href="https://lszoszk.github.io/ECHR-Dashboard/">HUDOC Researcher</a> and <a href="https://lszoszk.github.io/african-charter-researcher/">African Charter Researcher</a>.</footer>
 <script>
 const VOICE={committee:'Committee',parties:'Parties','individual opinion':'Individual opinion',unknown:'Section unknown'};
 const $=id=>document.getElementById(id);
